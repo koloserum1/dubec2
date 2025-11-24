@@ -83,7 +83,7 @@ export function ChatInterface({ mode, intent, userLevel }: ChatInterfaceProps) {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-[100dvh] bg-background relative font-sans text-foreground">
+    <div className="flex-1 flex flex-col h-[100dvh] bg-background relative font-sans text-foreground md:pl-16">
       {/* Header Mobile */}
       <div className="md:hidden p-3 border-b border-border bg-background sticky top-0 z-10 flex items-center justify-center">
         <span className="font-medium text-sm">Dubec ETF Mentor</span>
@@ -95,9 +95,6 @@ export function ChatInterface({ mode, intent, userLevel }: ChatInterfaceProps) {
            
            {/* Page Title Style */}
            <div className="mb-12 px-4 md:px-0">
-             <div className="text-4xl md:text-5xl mb-6">
-               {mode === 'course' ? '🎓' : '💬'}
-             </div>
              <h1 className="text-3xl md:text-4xl font-bold mb-2 text-[#37352F]">
                Dubec ETF Mentor
              </h1>

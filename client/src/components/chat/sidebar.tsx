@@ -14,9 +14,9 @@ export function Sidebar({
   className
 }: SidebarProps) {
   return (
-    <aside className={`w-full md:w-64 bg-[#F7F7F5] border-r border-[#E1E1E0] flex flex-col font-sans text-[#37352F] ${className}`}>
+    <aside className={`w-full md:w-56 bg-[#F7F7F5] border-r border-[#E1E1E0] flex flex-col font-sans text-[#37352F] ${className}`}>
       {/* Header - Notion Style */}
-      <div className="p-4 hover:bg-[#EFEFEE] transition-colors cursor-pointer mb-2">
+      <div className="p-3 hover:bg-[#EFEFEE] transition-colors cursor-pointer mb-2">
         <div className="flex items-center gap-2">
           <div className="w-5 h-5 bg-[#E1E1E0] rounded flex items-center justify-center text-xs font-bold text-[#37352F]">D</div>
           <span className="font-medium text-sm truncate">Dubec ETF Mentor</span>
