@@ -3,6 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import { Layout } from "@/components/layout";
 import { Sidebar } from "@/components/chat/sidebar";
 import { ChatInterface } from "@/components/chat/chat-interface";
+import { PdfViewer } from "@/components/pdf-viewer";
 import { ChatMode, ChatIntent, UserLevel } from "@/lib/mock-api";
 import { Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -22,8 +23,9 @@ export default function ChatPage() {
   };
 
   const [mode, setMode] = useState<ChatMode>("chat");
-  const [intent, setIntent] = useState<ChatIntent>("question"); // Still needed for logic, but hidden from UI
+  const [intent, setIntent] = useState<ChatIntent>("question");
   const [userLevel, setUserLevel] = useState<UserLevel>(getInitialLevel);
+  const [isPdfOpen, setIsPdfOpen] = useState(false);
 
   // Update state if URL changes
   useEffect(() => {
@@ -39,6 +41,10 @@ export default function ChatPage() {
     }
   }, [mode]);
 
+  const handleOpenPdf = () => {
+    setIsPdfOpen(true);
+  };
+
   return (
     <Layout>
       {/* Desktop Sidebar */}
@@ -47,6 +53,7 @@ export default function ChatPage() {
           className="h-full"
           mode={mode}
           setMode={setMode}
+          onOpenPdf={handleOpenPdf}
         />
       </div>
 
@@ -63,6 +70,11 @@ export default function ChatPage() {
               className="h-full border-none"
               mode={mode}
               setMode={setMode}
+              onOpenPdf={() => {
+                handleOpenPdf();
+                // Close sheet logic would go here if we had access to the sheet state control,
+                // but for now the modal will open over it which is fine.
+              }}
             />
           </SheetContent>
         </Sheet>
@@ -73,6 +85,13 @@ export default function ChatPage() {
         mode={mode}
         intent={intent}
         userLevel={userLevel}
+      />
+
+      {/* PDF Viewer Modal */}
+      <PdfViewer 
+        isOpen={isPdfOpen} 
+        onClose={() => setIsPdfOpen(false)} 
+        title="Investovanie do ETF.pdf" 
       />
     </Layout>
   );

@@ -1,16 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { ChatMode } from "@/lib/mock-api";
-import { GraduationCap, MessageSquare, BookOpen, FileText } from "lucide-react";
+import { GraduationCap, MessageSquare, FileText } from "lucide-react";
 
 interface SidebarProps {
   mode: ChatMode;
   setMode: (m: ChatMode) => void;
+  onOpenPdf: () => void;
   className?: string;
 }
 
 export function Sidebar({
   mode,
   setMode,
+  onOpenPdf,
   className
 }: SidebarProps) {
   return (
@@ -49,14 +51,13 @@ export function Sidebar({
 
         <div className="px-2 py-1 text-xs font-semibold text-[#9B9A97] mt-6 mb-1">ZDROJE</div>
         
-        <div className="w-full flex items-center gap-2 px-2 py-1.5 rounded-sm text-sm hover:bg-[#EFEFEE] cursor-default text-[#37352F]">
-          <BookOpen className="w-4 h-4 text-[#9B9A97]" />
-          <span className="truncate">Investovanie do ETF</span>
-        </div>
-        <div className="w-full flex items-center gap-2 px-2 py-1.5 rounded-sm text-sm hover:bg-[#EFEFEE] cursor-default text-[#37352F]">
-          <FileText className="w-4 h-4 text-[#9B9A97]" />
-          <span className="truncate">Slovník pojmov</span>
-        </div>
+        <button 
+          onClick={onOpenPdf}
+          className="w-full flex items-center gap-2 px-2 py-1.5 rounded-sm text-sm hover:bg-[#EFEFEE] transition-colors text-[#37352F] group"
+        >
+          <FileText className="w-4 h-4 text-[#9B9A97] group-hover:text-[#37352F]" />
+          <span className="truncate">Investovanie do ETF.pdf</span>
+        </button>
       </div>
     </aside>
   );
