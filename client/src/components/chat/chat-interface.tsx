@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { SendHorizontal, Loader2 } from "lucide-react";
+import { SendHorizontal, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { MessageBubble } from "./message-bubble";
@@ -16,13 +16,19 @@ interface Message {
   content: string;
   sources?: ChatResponse["sources"];
   limitationNote?: string;
+  suggestions?: ChatResponse["suggestions"];
 }
 
 export function ChatInterface({ mode, intent, userLevel }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Ahoj, som Dubec ETF mentor. Pomôžem ti zorientovať sa vo svete ETF investovania podľa e-booku 'Investovanie do ETF'. Čo by ťa zaujímalo?",
+      content: "Ahoj, som Dubec ETF mentor. \n\nPomôžem ti zorientovať sa vo svete ETF investovania podľa e-booku **'Investovanie do ETF'**. Čo by ťa zaujímalo?",
+      suggestions: [
+        { label: "Čo je to ETF?", value: "Čo je to ETF?" },
+        { label: "Ako začať investovať?", value: "Ako začať investovať?" },
+        { label: "Vysvetli mi riziko", value: "Aké sú riziká?" }
+      ]
     }
   ]);
   const [input, setInput] = useState("");
@@ -33,21 +39,22 @@ export function ChatInterface({ mode, intent, userLevel }: ChatInterfaceProps) {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const handleSend = async () => {
-    if (!input.trim() || isLoading) return;
+  const handleSend = async (text: string = input) => {
+    const msgToSend = text.trim();
+    if (!msgToSend || isLoading) return;
 
-    const userMsg = input.trim();
     setInput("");
-    setMessages(prev => [...prev, { role: "user", content: userMsg }]);
+    setMessages(prev => [...prev, { role: "user", content: msgToSend }]);
     setIsLoading(true);
 
     try {
-      const response = await sendMessage(userMsg, mode, intent, userLevel);
+      const response = await sendMessage(msgToSend, mode, intent, userLevel);
       setMessages(prev => [...prev, {
         role: "assistant",
         content: response.answer,
         sources: response.sources,
-        limitationNote: response.limitationNote
+        limitationNote: response.limitationNote,
+        suggestions: response.suggestions
       }]);
     } catch (error) {
       setMessages(prev => [...prev, {
@@ -67,15 +74,29 @@ export function ChatInterface({ mode, intent, userLevel }: ChatInterfaceProps) {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-[100dvh] bg-background/50 relative">
+    <div className="flex-1 flex flex-col h-[100dvh] bg-background relative font-sans text-foreground">
       {/* Header Mobile */}
-      <div className="md:hidden p-4 border-b bg-white/80 backdrop-blur-sm sticky top-0 z-10">
-        <h1 className="font-heading font-bold text-primary">Dubec ETF Mentor</h1>
+      <div className="md:hidden p-3 border-b border-border bg-background sticky top-0 z-10 flex items-center justify-center">
+        <span className="font-medium text-sm">Dubec ETF Mentor</span>
       </div>
 
-      {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 md:p-8 scrollbar-hide">
-        <div className="max-w-3xl mx-auto">
+      {/* Messages Area - Notion-like: narrower, centered, clean */}
+      <div className="flex-1 overflow-y-auto px-4 md:px-0 scrollbar-hide">
+        <div className="max-w-[700px] mx-auto pt-12 pb-4">
+           
+           {/* Page Title Style */}
+           <div className="mb-12 px-4 md:px-0">
+             <div className="text-4xl md:text-5xl mb-4">📈</div>
+             <h1 className="text-3xl md:text-4xl font-bold mb-2 text-[#37352F]">
+               {mode === 'course' ? 'Nauč ma' : 'Chat s Mentorom'}
+             </h1>
+             <div className="flex items-center gap-2 text-[#9B9A97] text-sm">
+               <span>Úroveň: {userLevel}</span>
+               <span>•</span>
+               <span>Posledná aktualizácia: Dnes</span>
+             </div>
+           </div>
+
            {messages.map((msg, i) => (
              <MessageBubble
                key={i}
@@ -83,42 +104,52 @@ export function ChatInterface({ mode, intent, userLevel }: ChatInterfaceProps) {
                content={msg.content}
                sources={msg.sources}
                limitationNote={msg.limitationNote}
+               suggestions={msg.suggestions}
+               onSuggestionClick={handleSend}
              />
            ))}
+           
            {isLoading && (
-             <div className="flex justify-start mb-6 w-full">
-                <div className="flex items-center gap-2 text-muted-foreground text-sm p-4">
+             <div className="flex justify-start mb-6 w-full px-4 md:px-0">
+                <div className="flex items-center gap-2 text-muted-foreground text-sm">
                    <Loader2 className="w-4 h-4 animate-spin" />
-                   <span>Mentor premýšľa...</span>
+                   <span>Píšem...</span>
                 </div>
              </div>
            )}
-           <div ref={bottomRef} />
+           <div ref={bottomRef} className="h-32" /> {/* Extra space at bottom */}
         </div>
       </div>
 
-      {/* Input Area */}
-      <div className="p-4 md:p-6 bg-white border-t border-border/50 sticky bottom-0 z-10">
-        <div className="max-w-3xl mx-auto relative flex items-end gap-2 bg-secondary/30 p-2 rounded-2xl border border-border focus-within:ring-2 focus-within:ring-primary/10 transition-all">
+      {/* Input Area - Floating Notion-like */}
+      <div className="px-4 pb-6 bg-gradient-to-t from-background via-background to-transparent sticky bottom-0 z-10">
+        <div className="max-w-[700px] mx-auto relative shadow-lg rounded-xl border border-[#E1E1E0] bg-white overflow-hidden group focus-within:ring-1 focus-within:ring-[#2383E2]/50 transition-all">
           <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Napíš svoju otázku o ETF..."
-            className="min-h-[50px] max-h-[200px] border-0 shadow-none bg-transparent resize-none focus-visible:ring-0 py-3 text-base"
+            placeholder="Opýtaj sa na čokoľvek o ETF..."
+            className="min-h-[50px] max-h-[200px] border-0 shadow-none bg-transparent resize-none focus-visible:ring-0 py-3 px-4 text-[15px] placeholder:text-[#9B9A97]"
           />
-          <Button
-            size="icon"
-            onClick={handleSend}
-            disabled={!input.trim() || isLoading}
-            className="rounded-xl w-10 h-10 mb-1 shrink-0 transition-all hover:scale-105 active:scale-95"
-          >
-            <SendHorizontal className="w-5 h-5" />
-          </Button>
+          <div className="flex justify-between items-center px-2 pb-2 bg-white">
+            <Button variant="ghost" size="icon" className="h-7 w-7 rounded hover:bg-[#EFEFEE] text-[#9B9A97]">
+              <Plus className="w-4 h-4" />
+            </Button>
+            <Button
+              size="icon"
+              onClick={() => handleSend()}
+              disabled={!input.trim() || isLoading}
+              className={`h-7 w-7 rounded transition-all ${
+                input.trim() ? 'bg-[#2383E2] hover:bg-[#2383E2]/90 text-white' : 'bg-transparent text-[#9B9A97]'
+              }`}
+            >
+              <SendHorizontal className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
         <div className="text-center mt-2">
-          <p className="text-[10px] text-muted-foreground uppercase tracking-widest opacity-60">
-            AI odpovedá len na základe e-booku Dubec Academy
+          <p className="text-[11px] text-[#9B9A97]">
+            AI odpovedá na základe e-booku Dubec Academy
           </p>
         </div>
       </div>
