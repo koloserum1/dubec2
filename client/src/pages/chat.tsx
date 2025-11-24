@@ -22,13 +22,22 @@ export default function ChatPage() {
   };
 
   const [mode, setMode] = useState<ChatMode>("chat");
-  const [intent, setIntent] = useState<ChatIntent>("question");
+  const [intent, setIntent] = useState<ChatIntent>("question"); // Still needed for logic, but hidden from UI
   const [userLevel, setUserLevel] = useState<UserLevel>(getInitialLevel);
 
-  // Update state if URL changes (though usually we just land here once)
+  // Update state if URL changes
   useEffect(() => {
     setUserLevel(getInitialLevel());
   }, [search]);
+
+  // Auto-set intent based on mode for simpler UX
+  useEffect(() => {
+    if (mode === 'course') {
+      setIntent('teach');
+    } else {
+      setIntent('question');
+    }
+  }, [mode]);
 
   return (
     <Layout>
@@ -38,8 +47,6 @@ export default function ChatPage() {
           className="h-full"
           mode={mode}
           setMode={setMode}
-          intent={intent}
-          setIntent={setIntent}
         />
       </div>
 
@@ -56,8 +63,6 @@ export default function ChatPage() {
               className="h-full border-none"
               mode={mode}
               setMode={setMode}
-              intent={intent}
-              setIntent={setIntent}
             />
           </SheetContent>
         </Sheet>

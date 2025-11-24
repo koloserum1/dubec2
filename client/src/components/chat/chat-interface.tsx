@@ -73,6 +73,15 @@ export function ChatInterface({ mode, intent, userLevel }: ChatInterfaceProps) {
     }
   };
 
+  const getLevelLabel = (level: UserLevel) => {
+    switch (level) {
+        case "zaciatocnik": return "Začiatočník";
+        case "investor": return "Investor";
+        case "otazka": return "Len otázka";
+        default: return level;
+    }
+  };
+
   return (
     <div className="flex-1 flex flex-col h-[100dvh] bg-background relative font-sans text-foreground">
       {/* Header Mobile */}
@@ -86,14 +95,14 @@ export function ChatInterface({ mode, intent, userLevel }: ChatInterfaceProps) {
            
            {/* Page Title Style */}
            <div className="mb-12 px-4 md:px-0">
-             <div className="text-4xl md:text-5xl mb-4">📈</div>
+             <div className="text-4xl md:text-5xl mb-6">
+               {mode === 'course' ? '🎓' : '💬'}
+             </div>
              <h1 className="text-3xl md:text-4xl font-bold mb-2 text-[#37352F]">
-               {mode === 'course' ? 'Nauč ma' : 'Chat s Mentorom'}
+               Dubec ETF Mentor
              </h1>
              <div className="flex items-center gap-2 text-[#9B9A97] text-sm">
-               <span>Úroveň: {userLevel}</span>
-               <span>•</span>
-               <span>Posledná aktualizácia: Dnes</span>
+               <span>Úroveň: {getLevelLabel(userLevel)}</span>
              </div>
            </div>
 
