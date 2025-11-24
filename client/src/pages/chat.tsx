@@ -40,8 +40,6 @@ export default function ChatPage() {
           setMode={setMode}
           intent={intent}
           setIntent={setIntent}
-          userLevel={userLevel}
-          setUserLevel={setUserLevel}
         />
       </div>
 
@@ -60,8 +58,6 @@ export default function ChatPage() {
               setMode={setMode}
               intent={intent}
               setIntent={setIntent}
-              userLevel={userLevel}
-              setUserLevel={setUserLevel}
             />
           </SheetContent>
         </Sheet>

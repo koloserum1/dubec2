@@ -1,9 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { ChatIntent, ChatMode, UserLevel } from "@/lib/mock-api";
+import { ChatIntent, ChatMode } from "@/lib/mock-api";
 import { GraduationCap, MessageSquare, Settings2 } from "lucide-react";
 
 interface SidebarProps {
@@ -11,8 +10,6 @@ interface SidebarProps {
   setMode: (m: ChatMode) => void;
   intent: ChatIntent;
   setIntent: (i: ChatIntent) => void;
-  userLevel: UserLevel;
-  setUserLevel: (l: UserLevel) => void;
   className?: string;
 }
 
@@ -21,8 +18,6 @@ export function Sidebar({
   setMode,
   intent,
   setIntent,
-  userLevel,
-  setUserLevel,
   className
 }: SidebarProps) {
   return (
@@ -60,27 +55,6 @@ export function Sidebar({
             </div>
           </Button>
         </div>
-      </div>
-
-      <Separator className="bg-border/50" />
-
-      {/* User Level */}
-      <div className="space-y-3">
-        <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tvoja úroveň</Label>
-        <RadioGroup value={userLevel} onValueChange={(v) => setUserLevel(v as UserLevel)} className="gap-3">
-          <div className="flex items-center space-x-2 bg-white border border-border rounded-lg p-3 hover:border-primary/50 transition-colors">
-            <RadioGroupItem value="zaciatocnik" id="r1" />
-            <Label htmlFor="r1" className="flex-1 cursor-pointer font-normal">Začiatočník</Label>
-          </div>
-          <div className="flex items-center space-x-2 bg-white border border-border rounded-lg p-3 hover:border-primary/50 transition-colors">
-            <RadioGroupItem value="investor" id="r2" />
-            <Label htmlFor="r2" className="flex-1 cursor-pointer font-normal">Investor</Label>
-          </div>
-          <div className="flex items-center space-x-2 bg-white border border-border rounded-lg p-3 hover:border-primary/50 transition-colors">
-            <RadioGroupItem value="otazka" id="r3" />
-            <Label htmlFor="r3" className="flex-1 cursor-pointer font-normal">Mám len otázku</Label>
-          </div>
-        </RadioGroup>
       </div>
 
       <Separator className="bg-border/50" />
