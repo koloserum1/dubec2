@@ -83,7 +83,7 @@ export function ChatInterface({ mode, intent, userLevel }: ChatInterfaceProps) {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-[100dvh] bg-background relative font-sans text-foreground md:pl-16">
+    <div className="flex-1 flex flex-col h-[100dvh] bg-background relative font-sans text-foreground">
       {/* Header Mobile */}
       <div className="md:hidden p-3 border-b border-border bg-background sticky top-0 z-10 flex items-center justify-center">
         <span className="font-medium text-sm">Dubec ETF Mentor</span>
@@ -94,11 +94,11 @@ export function ChatInterface({ mode, intent, userLevel }: ChatInterfaceProps) {
         <div className="max-w-[700px] mx-auto pt-12 pb-4">
            
            {/* Page Title Style */}
-           <div className="mb-12 px-4 md:px-0">
+           <div className="mb-12 px-4 md:px-0 flex flex-col items-center text-center">
              <h1 className="text-3xl md:text-4xl font-bold mb-2 text-[#37352F]">
                Dubec ETF Mentor
              </h1>
-             <div className="flex items-center gap-2 text-[#9B9A97] text-sm">
+             <div className="flex items-center justify-center gap-2 text-[#9B9A97] text-sm">
                <span>Úroveň: {getLevelLabel(userLevel)}</span>
              </div>
            </div>
