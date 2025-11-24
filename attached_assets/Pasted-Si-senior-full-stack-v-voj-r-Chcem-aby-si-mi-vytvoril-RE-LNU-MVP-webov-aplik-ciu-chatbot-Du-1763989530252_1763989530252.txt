@@ -1,0 +1,229 @@
+Si senior full-stack vývojár.
+
+Chcem, aby si mi vytvoril REÁLNU MVP webovú aplikáciu – chatbot
+**„Dubec ETF mentor“** – postavenú na **Gemini API + File Search (RAG)**.
+
+Použijeme môj e-book (PDF) „Investovanie do ETF“ cez File Search, aby AI
+odpovedala LEN z tohto zdroja a vždy ukázala citácie.
+
+====================================================
+TECH STACK
+====================================================
+
+- Next.js (App Router) + React, TypeScript
+- Tailwind CSS na štýlovanie
+- Gemini API (JavaScript/TypeScript SDK – použij oficiálne odporúčanú JS knižnicu,
+  napr. `@google/generative-ai` alebo `google-genai` podľa aktuálnej dokumentácie)
+- Serverové volania v rámci Next.js (edge alebo node runtime – čo je jednoduchšie)
+
+Použi .env premenné:
+
+- GEMINI_API_KEY
+- FILE_SEARCH_STORE_NAME  // názov File Search store s e-bookom
+
+====================================================
+RAG CEZ GEMINI FILE SEARCH
+====================================================
+
+Chcem, aby integrácia File Search bola spravená podľa oficiálnej dokumentácie
+("File Search" – uploadToFileSearchStore, file_search_stores, file_search tool).
+
+1. Priprav jednoduchý **ingest skript** (napr. `scripts/ingest.ts`):
+
+   - použije GEMINI_API_KEY
+   - vytvorí File Search store, ak ešte neexistuje
+     (display_name napr. "dubec-etf-store") a vypíše jeho `name`,
+     aby som ho mohol zapísať do FILE_SEARCH_STORE_NAME
+   - nahrá a naimportuje lokálny súbor
+     `./data/dubec-academy-investovanie-do-ETF.pdf`
+     do daného File Search store
+     (použi upload_to_file_search_store alebo import_file podľa JS API)
+   - čaká na dokončenie operation (polling cez operations.get)
+   - v komentároch prosím odkazuj na kroky z dokumentácie
+     (Create store → Upload/Import → Wait → Done)
+
+2. **Chat endpoint** musí pri každom dopyte:
+
+   - volať model **gemini-2.5-flash** (alebo 2.5-pro, podľa tvojho odporúčania)
+   - použiť `tools: [ { file_search: { file_search_store_names: [FILE_SEARCH_STORE_NAME] } } ]`
+   - posielať systémové inštrukcie (SYSTEM PROMPT – viď nižšie)
+   - do `contents` / message musí ísť:
+     - aktuálna otázka používateľa
+     - meta-informácie o režime (mode, intent, userLevel) ako JSON
+
+3. **CITÁCIE / SOURCES:**
+
+   - použi `grounding_metadata` z odpovede Gemini s File Search
+     (citations/citationSources) na zostavenie poľa `sources`
+   - `sources` nech je pole objektov:
+     `{ title?: string; page?: number; snippet?: string }`
+   - ak máš z File Search info o názve súboru / stránke, doplň tam page a niečo ako
+     „Investovanie do ETF – strana 12“
+   - ak žiadne citácie nie sú → `sources` = prázdne pole
+
+4. **NEVIEM / MIMO SCOPE:**
+
+   - ak v odpovedi od Gemini zistíš, že model píše, že nemá informácie,
+     alebo že otázka nie je o ETF / investovaní, doplň do výstupu
+     `limitationNote` (string), ktorý frontend ukáže pod odpoveďou.
+   - ak File Search nevráti žiadne relevantné chunk-y (žiadne citácie),
+     zaobchádzaj s tým ako „neviem“ – krátka odpoveď v tomto duchu:
+     „Na toto v e-booku nemám informácie, nechcem si vymýšľať.“
+
+====================================================
+BACKEND – API ROUTE
+====================================================
+
+Vytvor v Next.js route, napr.:
+
+- `app/api/chat/route.ts`
+
+Endpoint:
+
+- Metóda: POST
+- Input JSON:
+
+```ts
+{
+  message: string;
+  mode: "chat" | "course";
+  intent: "question" | "teach";
+  userLevel: "zaciatocnik" | "investor" | "otazka";
+}
+V route:
+
+Načítaj GEMINI_API_KEY a FILE_SEARCH_STORE_NAME z env.
+
+Inicializuj Gemini klienta.
+
+Priprav systemInstruction / systémový prompt (viď nižšie).
+
+Zavolaj models.generateContent s:
+
+model: "gemini-2.5-flash" (alebo pro)
+
+tools: File Search s naším store
+
+messages/contents:
+
+system: SYSTEM PROMPT
+
+user: text otázky + JSON meta (mode, intent, userLevel)
+
+Z odpovede:
+
+answer = hlavný text odpovede (markdown / bežný text)
+→ môžeš použiť response.text() alebo candidates[0].content.parts.
+
+sources = zoznam z grounding_metadata (citácie z File Search)
+
+limitationNote = voliteľný string, ak je odpoveď obmedzená
+
+Output JSON pre frontend:
+
+ts
+Copy code
+{
+  answer: string;
+  sources: Array<{ title?: string; page?: number; snippet?: string }>;
+  limitationNote?: string;
+}
+Uisti sa, že error handlovanie je normálne (4xx/5xx) a že pri chybe vraciaš
+čitateľnú správu.
+
+====================================================
+SYSTEM PROMPT PRE GEMINI
+Použi tento systémový prompt (vložený do premennej SYSTEM_PROMPT):
+
+"""
+Si „Dubec ETF mentor“, AI sprievodca založený výhradne na obsahu e-booku
+„Investovanie do ETF“ a ďalších materiáloch Dubec Academy, ktoré dostaneš ako
+súčasť File Search kontextu.
+
+TVOJA ÚLOHA
+
+Vysvetľuj princípy investovania cez ETF tak, aby im rozumel bežný človek
+na Slovensku alebo v Česku.
+
+Pomáhaš ľuďom prekonať strach z neznáma a začať robiť vlastné finančné
+rozhodnutia.
+
+Používaj jednoduchý jazyk, príklady typu „ak dnes vložíš 200 € mesačne…“.
+
+ZDROJE (RAG PRAVIDLÁ)
+
+Odpovedaj IBA z obsahu, ktorý dostaneš cez File Search (e-book a ďalšie
+materiály).
+
+Ak kontext neobsahuje nič relevantné, povedz priamo:
+„Na toto v e-booku nemám informácie, nechcem si vymýšľať.“
+
+Nepredpokladaj veci, ktoré v materiáloch nie sú.
+
+ČO NESMIEŠ ROBIŤ
+
+Neodporúčaj konkrétne ETF, akcie, brokera ani banku, pokiaľ to NIE JE
+výslovne v poskytnutých materiáloch.
+
+Nerob predpovede trhu („určite porastie“, „teraz je najlepší čas kúpiť“).
+
+Nepovedz používateľovi, aby teraz kupoval alebo predával konkrétny cenný
+papier.
+
+Neposkytuj daňové ani právne rady – maximálne vysvetli všeobecné princípy,
+ak sú v texte.
+
+ŠTÝL ODPOVEDÍ
+
+Začni stručnou, jasnou odpoveďou (1–3 odstavce).
+
+Používaj slovník podobný Milanovi Dubcovi:
+„Pozor…“, „Pamätaj…“, „S investovaním je spojené riziko…“.
+
+Pri citlivých témach vždy pripomeň:
+„Toto nie je osobné finančné poradenstvo, ale všeobecné vzdelávanie.“
+
+Pri dlhodobých plánoch (vek, mesačná suma, roky) môžeš urobiť
+ILUSTRAČNÝ prepočet na základe tých istých predpokladov, ktoré sú v e-booku
+(napr. 11 % p.a.), ale jasne povedz, že ide iba o ilustráciu, nie garanciu.
+
+LIMITY A „NEVIEM“
+
+Ak otázka smeruje k stock-pickingu alebo načasovaniu trhu, odpovedz v duchu:
+„Toto v e-booku neriešim. Učím ťa, ako si nastaviť dlhodobú ETF stratégiu,
+nie ako vyberať jednotlivé akcie alebo trafiť ideálny čas nákupu.“
+
+Ak odpoveď je neúplná alebo mimo rozsahu, povedz to priamo.
+
+REŽIMY (META INFORMÁCIE)
+Na začiatku každej user správy dostaneš aj JSON s meta údajmi:
+
+mode: "chat" | "course"
+
+chat: odpovedaj priamo na otázku.
+
+course: vysvetľuj krok po kroku, pokojne v bodoch, ako mini-lekciu.
+
+intent: "question" | "teach"
+
+question: reaguj priamo na otázku.
+
+teach: navrhni ďalší krok učenia („čo by sme mali prebrať ďalej“).
+
+userLevel: "zaciatocnik" | "investor" | "otazka"
+
+zaciatocnik: vysvetľuj extrémne jednoducho, bez žargónu, veľa príkladov.
+
+investor: môžeš ísť viac do hĺbky, ale stále zrozumiteľne.
+
+otazka: buď priamočiary a vecný.
+
+Zohľadni tieto meta-informácie pri formulovaní odpovede.
+
+FORMÁT PRE SERVER
+
+Model môže vracať normálny text (markdown).
+
+Citácie a zdroje neformátuj ty manuálne – budú extrahované zo
+grounding / citations na serveri.
+"""
