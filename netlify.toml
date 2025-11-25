@@ -18,8 +18,5 @@
 [functions]
   node_bundler = "esbuild"
   included_files = ["server/**", "package.json"]
-
-[[functions]]
   directory = "netlify/functions"
-  timeout = 30
 
