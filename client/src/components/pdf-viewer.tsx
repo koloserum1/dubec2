@@ -1,6 +1,6 @@
 import { X, Download, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogClose } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogClose, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
 
 interface PdfViewerProps {
@@ -13,6 +13,11 @@ export function PdfViewer({ isOpen, onClose, title }: PdfViewerProps) {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-5xl w-[95vw] h-[90vh] p-0 gap-0 bg-[#323639] border-none shadow-2xl overflow-hidden flex flex-col">
+        {/* Hidden accessibility labels */}
+        <DialogHeader className="sr-only">
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>PDF viewer pre e-book Investovanie do ETF</DialogDescription>
+        </DialogHeader>
         {/* PDF Toolbar (Chrome-like) */}
         <div className="h-14 bg-[#323639] flex items-center justify-between px-4 shadow-md z-10">
           <div className="flex items-center gap-4 text-white/90">
@@ -42,38 +47,17 @@ export function PdfViewer({ isOpen, onClose, title }: PdfViewerProps) {
         </div>
 
         {/* PDF Content Area */}
-        <div className="flex-1 bg-[#525659] overflow-y-auto p-4 md:p-8 flex justify-center scrollbar-hide">
+        <div className="flex-1 bg-[#525659] overflow-hidden flex justify-center">
           <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white w-full max-w-[800px] min-h-[1100px] shadow-lg relative flex flex-col"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="w-full h-full"
           >
-             {/* Mock PDF Page Content */}
-             <div className="p-12 md:p-16 flex-1 flex flex-col text-[#37352F]">
-                <div className="w-full h-8 bg-primary/10 mb-12 rounded-sm" />
-                
-                <h1 className="text-4xl font-bold mb-8 text-center text-primary">Investovanie do ETF</h1>
-                <h2 className="text-xl text-center text-muted-foreground mb-16">Dubec Academy</h2>
-                
-                <div className="space-y-6 text-justify leading-relaxed opacity-80">
-                   <div className="h-4 bg-gray-200 w-full rounded" />
-                   <div className="h-4 bg-gray-200 w-full rounded" />
-                   <div className="h-4 bg-gray-200 w-[90%] rounded" />
-                   <div className="h-4 bg-gray-200 w-full rounded" />
-                   <div className="h-20" /> {/* Spacer */}
-                   <h3 className="text-2xl font-bold mb-4">Úvod</h3>
-                   <div className="h-4 bg-gray-200 w-full rounded" />
-                   <div className="h-4 bg-gray-200 w-full rounded" />
-                   <div className="h-4 bg-gray-200 w-[95%] rounded" />
-                   <div className="h-4 bg-gray-200 w-full rounded" />
-                   <div className="h-4 bg-gray-200 w-[80%] rounded" />
-                </div>
-
-                <div className="mt-auto pt-12 flex justify-between text-xs text-gray-400 border-t">
-                   <span>Dubec Academy</span>
-                   <span>Strana 1 / 45</span>
-                </div>
-             </div>
+            <iframe
+              src="/investovanie-do-etf.pdf"
+              className="w-full h-full border-none"
+              title={title}
+            />
           </motion.div>
         </div>
       </DialogContent>
