@@ -7,11 +7,8 @@
    - Názov: `dubec`
    - Môžeš ho nechať prázdny (bez README)
 
-2. **Pushni kód na GitHub:**
-```bash
-git remote add origin git@github.com:koloserum1/dubec.git
-git push -u origin main
-```
+2. **Kód je už na GitHub:**
+Repozitár: https://github.com/koloserum1/dubec2
 
 ## Netlify Setup
 
@@ -22,7 +19,7 @@ git push -u origin main
 ### Krok 2: Nový site z Git
 1. Klikni na **"Add new site"** → **"Import an existing project"**
 2. Vyber **GitHub** a autorizuj Netlify
-3. Vyber repozitár `koloserum1/dubec`
+3. Vyber repozitár `koloserum1/dubec2`
 
 ### Krok 3: Build nastavenia
 ```
